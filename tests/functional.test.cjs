@@ -1,4 +1,12 @@
 const test=require('node:test'); const assert=require('node:assert/strict'); const B=require('../core.js');
+test("January deadline in December notes",()=>{const row=B.tasks('\u8bf7\u57281\u67085\u65e5\u524d\u63d0\u4ea4\u62a5\u4ef7','2026-12-29')[0];assert.equal(row.due,'2027-01-05');assert.equal(row.deadlineText,'1\u67085\u65e5');});
+test("January 1 after December 31",()=>{assert.equal(B.dateIn('1\u67081\u65e5','2026-12-31'),'2027-01-01');});
+test("Explicit year takes precedence",()=>{assert.equal(B.dateIn('2026\u5e741\u67085\u65e5','2026-12-29'),'2026-01-05');});
+test("Recent and future dates keep the year",()=>{for(const day of [1,12,25])assert.equal(B.dateIn('3\u6708'+day+'\u65e5','2027-03-12'),'2027-03-'+String(day).padStart(2,'0'));});
+test("Exactly 180 calendar days stays in the same year",()=>{assert.equal(B.dateIn('1\u67081\u65e5','2026-06-30'),'2026-01-01');});
+test("More than 180 calendar days advances one year",()=>{assert.equal(B.dateIn('1\u67081\u65e5','2026-07-01'),'2027-01-01');});
+test("Leap day must exist in the inferred year",()=>{const s='2\u670829\u65e5';assert.equal(B.dateIn(s,'2027-12-31'),'2028-02-29');assert.equal(B.dateIn(s,'2028-12-31'),'');assert.equal(B.dateIn('2\u670830\u65e5','2026-12-29'),'');});
+test("Local calendar offsets preserve the meeting date",()=>{const d=new Date(2027,0,1,0,5);assert.equal(B.dateString(d,-1),'2026-12-31');assert.equal(B.dateString(d,5),'2027-01-06');assert.equal(B.dateString(d),'2027-01-01');});
 test("明确负责人和日期核对",()=>{const r=B.tasks('负责人：张三，请在2026-10-05提交报价。','2026-09-30');assert.equal(r.length,1);assert.equal(r[0].owner,'张三');assert.equal(r[0].due,'2026-10-05');assert.equal(r[0].source,'负责人：张三，请在2026-10-05提交报价。');});
 test("未知负责人留空",()=>{assert.equal(B.tasks('请整理资料。','2026-09-30')[0].owner,'');});
 test("泛指催办不被识别为人名",()=>{assert.equal(B.tasks('请尽快完成资料。','2026-09-30')[0].owner,'');});

@@ -9,10 +9,12 @@
     description: "从会议文字中提取行动项，编辑负责人、日期和状态，导出任务表。",
     repo: "https://github.com/tianchaodaxing-beep/pandao-meeting",
   });
+  const today = new Date();
+  const meetingDate = B.dateString(today);
   const example =
-    "会议日期：2026-09-30\n张三负责明天完成报价单。\n负责人：李四，请在2026-10-05提交库存盘点。\n请整理客户反馈，负责人：王五，截止下周五。\n本次讨论涉及采购周期和报价有效期。";
+    "会议日期：" + meetingDate + "\n张三负责明天完成报价单。\n负责人：李四，请在" + B.dateString(today, 5) + "提交库存盘点。\n请整理客户反馈，负责人：王五，截止下周五。\n本次讨论涉及采购周期和报价有效期。";
   const p = U.panel("会议内容");
-  const date = U.field("会议日期", "meeting-date", "2026-09-30", "date"),
+  const date = U.field("会议日期", "meeting-date", meetingDate, "date"),
     text = U.field("会议文字", "transcript", example, "textarea");
   text.input.style.minHeight = "320px";
   p.append(
@@ -33,7 +35,7 @@
       U.button("整理行动项", U.run(extract), true),
       U.button("读取演示", () => {
         text.input.value = example;
-        date.input.value = "2026-09-30";
+        date.input.value = meetingDate;
         extract();
         U.source("演示数据");
       }),

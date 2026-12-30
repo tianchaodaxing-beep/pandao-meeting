@@ -193,17 +193,8 @@
     requestAnimationFrame(fit);
     return fit;
   }
-  const TOOL_URLS = {
-    利润测算: "https://tianchaodaxing-beep.github.io/pandao-profit/",
-    报价核对: "https://tianchaodaxing-beep.github.io/pandao-quote/",
-    会议任务: "https://tianchaodaxing-beep.github.io/pandao-meeting/",
-    "全部工具 (12)": "https://github.com/tianchaodaxing-beep/pandao-open-tools",
-  };
   const TOOLS = [
-    ["利润测算", "calc"],
-    ["报价核对", "quote"],
-    ["会议任务", "meeting"],
-    ["全部工具 (12)", "grid"],
+    ["会议概览", "grid"], ["会议任务", "meeting"], ["按负责人", "calc"], ["会议纪要", "quote"]
   ];
   function languageSwitch() {
     const wrap = h("div", {
@@ -240,31 +231,16 @@
         h("span", { text: label }),
         current ? h("i", { class: "dot" }) : null,
       ];
-      const item = current
-        ? h(
-            "button",
-            {
-              type: "button",
-              class: "nav-item current",
-              "aria-current": "page",
-            },
-            children,
-          )
-        : h(
-            "a",
-            {
-              class: "nav-item",
-              href: TOOL_URLS[label],
-              target: "_blank",
-              rel: "noopener",
-            },
-            children,
-          );
+      const item=h("button",{class:"nav-item"+(current?" current":""),type:"button"},children);
       list.append(item);
     });
+    const suite=h("div",{class:"suite"});
+    for(const [name,path] of [["利润测算","../pandao-profit/index.html"],["报价核对","../pandao-quote/index.html"],["全部工具 (12)","../index.html"]]){
+      suite.append(h("a",{class:"nav-item",href:path,text:name}));
+    }
     return h("aside", { class: "nav" }, [
       h("div", { class: "brand" }, [brandMark(26), h("b", { text: "PANDAO" })]),
-      list,
+      list,suite,
       h("div", { class: "nav-foot" }, [
         languageSwitch(),
         h("p", { class: "local" }, [icon("shield"), h("span", { text: "数据在本机处理" })]),
@@ -418,13 +394,13 @@
     CARD = "#FFFFFF",
     BLUE = "#2563EB",
     RED = "#EF4444",
-    EMERALD = "#10B981",
+    EMERALD = "#2563eb",
     AMBER = "#F59E0B",
     CRIMSON = "#E11D48";
   const TONE = {
     amber: { ink: "#B45309", soft: "#FEF3C7", solid: AMBER },
     blue: { ink: "#1D4ED8", soft: "#DBEAFE", solid: BLUE },
-    emerald: { ink: "#047857", soft: "#D1FAE5", solid: EMERALD },
+    emerald: { ink: "#244fc3", soft: "#e8efff", solid: EMERALD },
     crimson: { ink: "#BE123C", soft: "#FFE4E6", solid: CRIMSON },
   };
   const FONT =

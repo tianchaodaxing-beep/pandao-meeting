@@ -1,5 +1,7 @@
 # Meeting action organizer
 
+**v1.1.0** Use meeting templates, review due dates and copy an editable task list to chat.
+
 [Simplified Chinese](README.md) · English
 
 Extract action items from notes, edit owners and due dates, then export.
@@ -10,7 +12,7 @@ Runs locally in your browser. No account or paid API is required. Demo data is f
 
 ## Getting started
 
-Download and extract the ZIP, then open `index.html`. On Windows you can double-click `Start-tool.cmd`. Keep the entire extracted folder together. Click **English** in the header; use the same button to return to Chinese. Language selection preserves current inputs. Use `?lang=en` for a direct English page.
+Download and extract the ZIP, then open `index.html`. On Windows you can double-click `Start-tool.cmd`. Keep the entire extracted folder together. Click **English** in the left navigation bar; use the same button to return to Chinese. Language selection preserves current inputs. Use `?lang=en` for a direct English page.
 
 1. Choose a meeting date and paste notes, or import a TXT or Markdown file.
 2. Extract action items and review each description, owner and due date.
@@ -20,7 +22,7 @@ Download and extract the ZIP, then open `index.html`. On Windows you can double-
 
 Spreadsheet import supports `.xlsx`, `.xls`, `.csv` and `.tsv`. Only the first worksheet is read. A spreadsheet is limited to 20,000 rows and 10 MB. Text-file support varies by tool.
 
-Spreadsheet templates and export headers follow the selected language. Chinese and English template headers can both be imported. User-entered content and numeric results are retained as entered. Data is processed on your device and is not uploaded by the tool. External feedback links open GitHub. Export any data you need before closing: inputs are not saved automatically.
+Spreadsheet templates and export headers follow the selected language. Chinese and English template headers can both be imported. User-entered content and numeric results are retained as entered. Data is processed on your device and is not uploaded by the tool. Export any data you need before closing: inputs are not saved automatically.
 
 ## Supported scope
 
@@ -45,3 +47,4 @@ Use the [issue tracker](https://github.com/tianchaodaxing-beep/pandao-meeting/is
 ## Contact
 
 Project enquiries and collaboration: [tianchaodaxing@gmail.com](mailto:tianchaodaxing@gmail.com)
+

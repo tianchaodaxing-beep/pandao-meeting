@@ -18,3 +18,43 @@ test("不存在的日期留空",()=>{assert.equal(B.dateIn('2026-02-30','2026-09
 test("普通陈述不产生任务",()=>{assert.equal(B.tasks('本次讨论的是库存与价格。','2026-09-30').length,0);});
 test("讨论采购周期不是行动项",()=>{assert.equal(B.tasks('本次讨论涉及采购周期和报价有效期。','2026-09-30').length,0);});
 test("空文字被拒绝",()=>{assert.throws(()=>B.tasks('  ','2026-09-30'));});
+
+const fs=require("node:fs"),path=require("node:path");
+const read=file=>fs.readFileSync(path.join(__dirname,"..",file),"utf8");
+test("个人与非商用授权、双语页脚及版本",()=>{
+ assert.match(read("LICENSE"),/Personal & Non-Commercial License/);
+ assert.ok(read("LICENSE").includes("tianchaodaxing@gmail.com"));
+ assert.ok(read("ui.js").includes("个人与非商用免费 · 商用授权联系 "));
+ assert.ok(read("ui.js").includes("mailto:tianchaodaxing@gmail.com"));
+ assert.ok(read("i18n.js").includes("Free noncommercial use · Licensing"));
+ assert.equal(JSON.parse(read("package.json")).version,"1.1.0");
+});
+test("离线头像与本地脚本",()=>{
+ const html=read("index.html"),avatar=html.match(/data:image\/png;base64,([^"]+)/)[1];
+ assert.equal(require("node:crypto").createHash("sha256").update(Buffer.from(avatar,"base64")).digest("hex"),"fd8d593e7527d7b0e12e492ad7e389a3257b41caca16b1ee7453a062fd3971b2");
+ assert.doesNotMatch(html+read("app.js")+read("ui.js"),/(?:src\s*[:=]\s*["']https?:|<link[^>]+href\s*=\s*["']https?:|url\(\s*["']?https?:|@import|fonts\.googleapis|cdn\.)/i);
+ assert.match(read("style.css"),/@media print/);
+});
+test("跨年日期回归",()=>assert.equal(B.dateIn("1月5日前","2026-12-29"),"2027-01-05"));
+test("三种模板都有三条带负责人的行动项",()=>{
+ assert.equal(B.meetings.length,3);
+ for(const [,lines] of B.meetings){
+   const items=B.tasks(lines.join("\n"),"2026-12-29").map(B.cleanTask);
+   assert.equal(items.length,3);assert.ok(items.every(r=>r.owner&&r.task&&r.source));
+ }
+});
+test("进度与日期按编辑结果统计",()=>{
+ const items=B.tasks(B.meetings[1][1].join("\n"),"2026-12-29");
+ items[0].status="已完成";items[1].status="进行中";
+ assert.deepEqual(B.summary(items),{total:3,open:2,done:1,working:1,waiting:1,dated:2});
+});
+test("群接龙按新负责人和截止日生成，原文留存",()=>{
+ const row=B.cleanTask(B.tasks("张三负责1月5日前提交报价。","2026-12-29")[0]);row.owner="小周";
+ assert.equal(B.group([row],"2026-12-29"),"#接龙 会议任务 · 2026-12-29\n1. 小周 · 提交报价 · 2027-01-05 · 待处理");
+ assert.ok(row.source.includes("张三"));
+});
+test("待认领与缺少日期",()=>{
+ const row=B.tasks("请整理资料。","2026-12-29")[0];
+ assert.match(B.group([row],"2026-12-29"),/待认领.*时间待定/);assert.match(B.group([row],"2026-12-29",true),/Unassigned.*Date pending/);
+});
+test("接龙不输出空任务",()=>assert.throws(()=>B.group([{task:"  "}],"2026-12-29")));

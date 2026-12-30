@@ -381,7 +381,41 @@
       .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
       .slice(0, limit);
   }
+  const meetings=[
+    ["项目例会",["林悦负责今天核对上线清单。","陈川负责明天确认交付日期。","陆宁负责下周五提交测试报告。"]],
+    ["采购催货",["周宁负责今天联系工厂确认余货数量。","陈川负责明天跟进发货单号。","林悦负责核对到仓数量。"]],
+    ["复盘会",["陆宁负责今天整理本月退款原因。","林悦负责明天提交改进建议。","周宁负责下周三检查整改进度。"]]
+  ];
+  function summary(rows) {
+    const done=rows.filter(r=>r.status==="已完成").length;
+    const working=rows.filter(r=>r.status==="进行中").length;
+    return {total:rows.length,open:rows.length-done,done,working,waiting:rows.length-done-working,dated:rows.filter(r=>r.due).length};
+  }
+  function group(rows,date,en=false) {
+    if(!rows.length || rows.some(r=>!r.task.trim())) throw Error("请填写所有任务内容");
+    const state={"待处理":"To do","进行中":"In progress","已完成":"Done"};
+    return [(en?"Action items · ":"#接龙 会议任务 · ")+date,...rows.map((r,i)=>{
+      const due=r.due||r.deadlineText||(en?"Date pending":"时间待定");
+      const owner=r.owner.trim()||(en?"Unassigned":"待认领");
+      const task=r.task.trim().replace(/\s*\n\s*/g," ").replace(/[。.]$/,"");
+      return (i+1)+". "+[owner,task,due,en?state[r.status]:r.status].join(" · ");
+    })].join("\n");
+  }
+  function cleanTask(row) {
+    // Keep the source for auditing. Do not repeat a parsed owner or date in the editable action.
+    let text=row.task;
+    if(row.owner) for(const prefix of [row.owner+"负责","负责人："+row.owner+"，","负责人:"+row.owner+","]){
+      if(text.startsWith(prefix)) text=text.slice(prefix.length);
+    }
+    if(row.due && row.deadlineText) for(const prefix of ["请在","请于","在","于","请",""]){
+      if(text.startsWith(prefix+row.deadlineText)){
+        text=text.slice(prefix.length+row.deadlineText.length).replace(/^前/,"");break;
+      }
+    }
+    return {...row,task:text.trim()||row.task};
+  }
   return {
+    meetings,summary,group,cleanTask,
     num,
     round,
     profit,
@@ -398,3 +432,4 @@
     search,
   };
 });
+

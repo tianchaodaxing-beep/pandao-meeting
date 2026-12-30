@@ -1,3 +1,9 @@
+# 1.1.0
+
+支持项目例会、采购催货和复盘会，可核对截止日、修改状态、复制群接龙。
+
+Use meeting templates, review due dates and copy an editable task list to chat.
+
 # 1.0.5
 
 Version 1.0.5 fixes year-end date handling. The meeting date now defaults to today. If a month and day fall more than 180 days before the meeting, the tool uses the next year. An explicit year always takes precedence.
@@ -21,3 +27,4 @@ Add a contact email for project enquiries and collaboration: [tianchaodaxing@gma
 Added Chinese and English documentation, installation and usage guides. Web pages support language switching; spreadsheet template and export headers follow the selected language. Existing Chinese entry points, user data and original license notices are retained.
 
 Project: Meeting action organizer.
+
